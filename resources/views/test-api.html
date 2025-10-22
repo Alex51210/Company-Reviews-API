@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тестирование API - Laravel 11</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.8;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+
+        .api-info {
+            background: #34495e;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 0.9em;
+        }
+
+        .tabs {
+            display: flex;
+            background: #34495e;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 15px 20px;
+            text-align: center;
+            color: white;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-weight: 500;
+            border-right: 1px solid #3d566e;
+        }
+
+        .tab:hover {
+            background: #3d566e;
+        }
+
+        .tab.active {
+            background: #e74c3c;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            padding: 20px;
+            border: 1px solid #ecf0f1;
+            border-radius: 10px;
+            background: #f8f9fa;
+        }
+
+        .form-group h3 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 8px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ecf0f1;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            margin-bottom: 10px;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        .btn:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #27ae60;
+        }
+
+        .btn-success:hover {
+            background: #219a52;
+        }
+
+        .btn-info {
+            background: #3498db;
+        }
+
+        .btn-info:hover {
+            background: #2980b9;
+        }
+
+        .btn-warning {
+            background: #f39c12;
+        }
+
+        .btn-warning:hover {
+            background: #e67e22;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            background: #f8f9fa;
+            border-left: 4px solid #3498db;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            max-height: 500px;
+            overflow-y: auto;
+            font-size: 14px;
+        }
+
+        .success {
+            border-left-color: #27ae60;
+            background: #d5f4e6;
+        }
+
+        .error {
+            border-left-color: #e74c3c;
+            background: #fadbd8;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border-left: 4px solid #3498db;
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .stat-label {
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+
+        .endpoint-list {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .endpoint-item {
+            padding: 10px;
+            border-bottom: 1px solid #ecf0f1;
+            font-family: 'Courier New', monospace;
+        }
+
+        .endpoint-method {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            color: white;
+            font-weight: bold;
+            margin-right: 10px;
+            font-size: 12px;
+        }
+
+        .method-get { background: #27ae60; }
+        .method-post { background: #3498db; }
+        .method-put { background: #f39c12; }
+        .method-delete { background: #e74c3c; }
+
+        .input-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .file-input-info {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-top: -5px;
+            margin-bottom: 10px;
+        }
+
+        .rating-stars {
+            display: flex;
+            gap: 5px;
+            margin: 10px 0;
+        }
+
+        .star {
+            color: #f39c12;
+            font-size: 18px;
+        }
+
+        @media (max-width: 768px) {
+            .tabs {
+                flex-direction: column;
+            }
+
+            .tab {
+                border-right: none;
+                border-bottom: 1px solid #3d566e;
+            }
+
+            .input-group {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>🚀 Тестирование API - Laravel 11</h1>
+    </div>
+    <div class="tabs">
+        <div class="tab active" onclick="showSection('dashboard')">📊 Дашборд</div>
+        <div class="tab" onclick="showSection('users')">👥 Пользователи</div>
+        <div class="tab" onclick="showSection('companies')">🏢 Компании</div>
+        <div class="tab" onclick="showSection('comments')">💬 Комментарии</div>
+        <div class="tab" onclick="showSection('additional')">⭐ Дополнительно</div>
+        <div class="tab" onclick="showSection('documentation')">📚 Документация</div>
+    </div>
+
+    <div class="content">
+        <!-- Дашборд -->
+        <div id="dashboard" class="section active">
+            <h2>📊 Общая статистика системы</h2>
+            <div class="stats" id="stats">
+                <div class="stat-card">
+                    <div class="stat-number" id="users-count">-</div>
+                    <div class="stat-label">Пользователей</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="companies-count">-</div>
+                    <div class="stat-label">Компаний</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="comments-count">-</div>
+                    <div class="stat-label">Комментариев</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="ratings-count">-</div>
+                    <div class="stat-label">Оценок</div>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-info" onclick="loadStats()">🔄 Обновить статистику</button>
+                <button class="btn btn-success" onclick="testAllEndpoints()">🧪 Протестировать все endpoints</button>
+                <button class="btn btn-warning" onclick="generateTestData()">🎲 Сгенерировать тестовые данные</button>
+            </div>
+
+            <div id="dashboard-result" class="result"></div>
+        </div>
+
+        <!-- Пользователи -->
+        <div id="users" class="section">
+            <h2>👥 Управление пользователями</h2>
+
+            <div class="form-group">
+                <h3>📝 Создать пользователя</h3>
+                <input type="text" id="user-firstname" placeholder="Имя (3-40 символов)">
+                <input type="text" id="user-lastname" placeholder="Фамилия (3-40 символов)">
+                <input type="text" id="user-phone" placeholder="Телефон (+7XXXXXXXXXX)">
+                <input type="file" id="user-avatar" accept="image/png,image/jpeg">
+                <div class="file-input-info">📁 Поддерживаемые форматы: PNG, JPG. Максимальный размер: 2MB</div>
+                <button class="btn btn-success" onclick="createUser()">✅ Создать пользователя</button>
+            </div>
+
+            <div class="form-group">
+                <h3>🔍 Получить пользователей</h3>
+                <div class="action-buttons">
+                    <button class="btn btn-info" onclick="getUsers()">📋 Получить всех пользователей</button>
+                    <input type="number" id="user-id" placeholder="ID пользователя" value="1" style="width: 120px;">
+                    <button class="btn btn-info" onclick="getUser()">👤 Получить пользователя по ID</button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <h3>✏️ Обновить пользователя</h3>
+                <input type="number" id="update-user-id" placeholder="ID пользователя">
+                <input type="text" id="update-user-firstname" placeholder="Новое имя">
+                <input type="text" id="update-user-lastname" placeholder="Новая фамилия">
+                <input type="text" id="update-user-phone" placeholder="Новый телефон">
+                <input type="file" id="update-user-avatar" accept="image/png,image/jpeg">
+                <button class="btn btn-warning" onclick="updateUser()">🔄 Обновить пользователя</button>
+            </div>
+
+            <div class="form-group">
+                <h3>🗑️ Удалить пользователя</h3>
+                <input type="number" id="delete-user-id" placeholder="ID пользователя" value="1">
+                <button class="btn btn-danger" onclick="deleteUser()">❌ Удалить пользователя</button>
+            </div>
+
+            <div id="users-result" class="result"></div>
+        </div>
+
+        <!-- Компании -->
+        <div id="companies" class="section">
+            <h2>🏢 Управление компаниями</h2>
+
+            <div class="form-group">
+                <h3>📝 Создать компанию</h3>
+                <input type="text" id="company-name" placeholder="Название (3-40 символов)">
+                <textarea id="company-description" placeholder="Описание (150-400 символов)">Мы - инновационная компания, специализирующаяся на разработке передовых технологических решений. Наша команда состоит из высококвалифицированных специалистов с многолетним опытом работы в IT-индустрии. Мы стремимся создавать продукты, которые меняют мир к лучшему и помогают нашим клиентам достигать их бизнес-целей.</textarea>
+                <input type="file" id="company-logo" accept="image/png">
+                <div class="file-input-info">📁 Поддерживаемые форматы: PNG. Максимальный размер: 3MB</div>
+                <button class="btn btn-success" onclick="createCompany()">✅ Создать компанию</button>
+            </div>
+
+            <div class="form-group">
+                <h3>🔍 Получить компании</h3>
+                <div class="action-buttons">
+                    <button class="btn btn-info" onclick="getCompanies()">📋 Получить все компании</button>
+                    <input type="number" id="company-id" placeholder="ID компании" style="width: 120px;">
+                    <button class="btn btn-info" onclick="getCompany()">🏢 Получить компанию по ID</button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <h3>✏️ Обновить компанию</h3>
+                <input type="number" id="update-company-id" placeholder="ID компании">
+                <input type="text" id="update-company-name" placeholder="Новое название">
+                <textarea id="update-company-description" placeholder="Новое описание">Обновленное описание компании. Мы продолжаем развиваться и предлагать нашим клиентам самые современные решения в области информационных технологий. Наша команда постоянно обучается и внедряет новые методики работы.</textarea>
+                <input type="file" id="update-company-logo" accept="image/png">
+                <button class="btn btn-warning" onclick="updateCompany()">🔄 Обновить компанию</button>
+            </div>
+
+            <div class="form-group">
+                <h3>🗑️ Удалить компанию</h3>
+                <input type="number" id="delete-company-id" placeholder="ID компании">
+                <button class="btn btn-danger" onclick="deleteCompany()">❌ Удалить компанию</button>
+            </div>
+
+            <div id="companies-result" class="result"></div>
+        </div>
+
+        <!-- Комментарии -->
+        <div id="comments" class="section">
+            <h2>💬 Управление комментариями</h2>
+
+            <div class="form-group">
+                <h3>📝 Создать комментарий</h3>
+                <div class="input-group">
+                    <input type="number" id="comment-user-id" placeholder="ID пользователя">
+                    <input type="number" id="comment-company-id" placeholder="ID компании">
+                </div>
+                <textarea id="comment-content" placeholder="Содержание (150-550 символов)">Хочу выразить благодарность компании за профессиональный подход и высокое качество услуг. Команда проявила себя как настоящие эксперты в своей области, оперативно решая все возникающие вопросы. Особенно впечатлило внимание к деталям и готовность идти навстречу клиенту. Определенно рекомендую эту компанию как надежного партнера для бизнеса.</textarea>
+                <label>Оценка:</label>
+                <select id="comment-rating">
+                    <option value="10" selected>10 - Отлично</option>
+                    <option value="9">9 - Очень хорошо</option>
+                    <option value="8">8 - Хорошо</option>
+                    <option value="7">7 - Нормально</option>
+                    <option value="6">6 - Удовлетворительно</option>
+                    <option value="5">5 - Средне</option>
+                    <option value="4">4 - Ниже среднего</option>
+                    <option value="3">3 - Плохо</option>
+                    <option value="2">2 - Очень плохо</option>
+                    <option value="1">1 - Ужасно</option>
+                </select>
+                <button class="btn btn-success" onclick="createNewComment()">✅ Создать комментарий</button>
+            </div>
+
+            <div class="form-group">
+                <h3>🔍 Получить комментарии</h3>
+                <div class="action-buttons">
+                    <button class="btn btn-info" onclick="getComments()">📋 Получить все комментарии</button>
+                    <input type="number" id="comment-id" placeholder="ID комментария" style="width: 120px;">
+                    <button class="btn btn-info" onclick="getComment()">💬 Получить комментарий по ID</button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <h3>✏️ Обновить комментарий</h3>
+                <input type="number" id="update-comment-id" placeholder="ID комментария">
+                <textarea id="update-comment-content" placeholder="Новое содержание">Обновленный комментарий о работе компании. Хочу отметить улучшение в обслуживании и более оперативное решение вопросов. Компания действительно прислушивается к feedback и работает над улучшением своих услуг.</textarea>
+                <select id="update-comment-rating">
+                    <option value="10" selected>10 - Отлично</option>
+                    <option value="9">9 - Очень хорошо</option>
+                    <option value="8">8 - Хорошо</option>
+                    <option value="7">7 - Нормально</option>
+                    <option value="6">6 - Удовлетворительно</option>
+                    <option value="5">5 - Средне</option>
+                    <option value="4">4 - Ниже среднего</option>
+                    <option value="3">3 - Плохо</option>
+                    <option value="2">2 - Очень плохо</option>
+                    <option value="1">1 - Ужасно</option>
+                </select>
+                <button class="btn btn-warning" onclick="updateComment()">🔄 Обновить комментарий</button>
+            </div>
+
+            <div class="form-group">
+                <h3>🗑️ Удалить комментарий</h3>
+                <input type="number" id="delete-comment-id" placeholder="ID комментария">
+                <button class="btn btn-danger" onclick="deleteComment()">❌ Удалить комментарий</button>
+            </div>
+
+            <div id="comments-result" class="result"></div>
+        </div>
+
+        <!-- Дополнительные endpoints -->
+        <div id="additional" class="section">
+            <h2>⭐ Дополнительные endpoints</h2>
+
+            <div class="form-group">
+                <h3>🏢 Комментарии компании</h3>
+                <input type="number" id="company-comments-id" placeholder="ID компании">
+                <button class="btn btn-info" onclick="getCompanyComments()">📋 Получить комментарии компании</button>
+            </div>
+
+            <div class="form-group">
+                <h3>⭐ Рейтинг компании</h3>
+                <input type="number" id="company-rating-id" placeholder="ID компании">
+                <button class="btn btn-info" onclick="getCompanyRating()">📊 Получить рейтинг компании</button>
+            </div>
+
+            <div class="form-group">
+                <h3>🏆 Топ компании</h3>
+                <button class="btn btn-success" onclick="getTopRatedCompanies()">🥇 Получить топ-10 компаний</button>
+            </div>
+
+            <div id="additional-result" class="result"></div>
+        </div>
+
+        <!-- Документация -->
+        <div id="documentation" class="section">
+            <h2>📚 Документация API</h2>
+
+            <div class="endpoint-list">
+                <h3>🔑 Основные endpoints</h3>
+
+                <div class="endpoint-item">
+                    <span class="endpoint-method method-get">GET</span>
+                    <strong>/api/test</strong> - Проверка работы API
+                </div>
+
+                <div class="endpoint-item">
+                    <span class="endpoint-method method-get">GET</span>
+                    <strong>/api/users</strong> - Получить всех пользователей
+                </div>
+
+                <div class="endpoint-item">
+                    <span class="endpoint-method method-post">POST</span>
+                    <strong>/api/users</strong> - Создать пользователя
+                </div>
+
+                <div class="endpoint-item">
+                    <span class="endpoint-method method-get">GET</span>
+                    <strong>/api/users/{id}</strong> - Получить пользователя по ID
+                </div>
+
+                <div class="endpoint-item">
+                    <span class="endpoint-method method-put">PUT</span>
+                    <strong>/api/users/{id}</strong> - Обновить пользователя
+                </div>
+
+                <div class="endpoint-item">
+                    <span class="endpoint-method method-delete">DELETE</span>
+                    <strong>/api/users/{id}</strong> - Удалить пользователя
+                </div>
+
+                <div class="endpoint-item">
+                    <span class="endpoint-method method-get">GET</span>
+                    <strong>/api/companies</strong> - Получить все компании
+                </div>
+
+                <div class="endpoint-item">
+                    <span class="endpoint-method method-post">POST</span>
+                    <strong>/api/companies</strong> - Создать компанию
+                </div>
+
+                <div class="endpoint-item">
+                    <span class="endpoint-method method-get">GET</span>
+                    <strong>/api/companies/{id}</strong> - Получить компанию по ID
+                </div>
+
+                <div class="endpoint-item">
+                    <span class="endpoint-method method-put">PUT</span>
+                    <strong>/api/companies/{id}</strong> - Обновить компанию
+                </div>
+
+                <div class="endpoint-item">
+                    <span class="endpoint-method method-delete">DELETE</span>
+                    <strong>/api/companies/{id}</strong> - Удалить компанию
+                </div>
+
+                <div class="endpoint-item">
+                    <span class="endpoint-method method-get">GET</span>
+                    <strong>/api/comments</strong> - Получить все комментарии
+                </div>
+
+                <div class="endpoint-item">
+                    <span class="endpoint-method method-post">POST</span>
+                    <strong>/api/comments</strong> - Создать комментарий
+                </div>
+
+                <div class="endpoint-item">
+                    <span class="endpoint-method method-get">GET</span>
+                    <strong>/api/comments/{id}</strong> - Получить комментарий по ID
+                </div>
+
+                <div class="endpoint-item">
+                    <span class="endpoint-method method-put">PUT</span>
+                    <strong>/api/comments/{id}</strong> - Обновить комментарий
+                </div>
+
+                <div class="endpoint-item">
+                    <span class="endpoint-method method-delete">DELETE</span>
+                    <strong>/api/comments/{id}</strong> - Удалить комментарий
+                </div>
+            </div>
+
+            <div class="endpoint-list">
+                <h3>⭐ Дополнительные endpoints</h3>
+
+                <div class="endpoint-item">
+                    <span class="endpoint-method method-get">GET</span>
+                    <strong>/api/companies/{id}/comments</strong> - Получить комментарии компании
+                </div>
+
+                <div class="endpoint-item">
+                    <span class="endpoint-method method-get">GET</span>
+                    <strong>/api/companies/{id}/rating</strong> - Получить рейтинг компании
+                </div>
+
+                <div class="endpoint-item">
+                    <span class="endpoint-method method-get">GET</span>
+                    <strong>/api/companies/top-rated</strong> - Получить топ-10 компаний
+                </div>
+            </div>
+
+            <div class="form-group">
+                <h3>📋 Примеры запросов</h3>
+                <pre><code>// Создание пользователя
+POST /api/users
+{
+    "first_name": "Иван",
+    "last_name": "Петров",
+    "phone": "+79161234567",
+    "avatar": [file]
+}
+
+// Создание комментария
+POST /api/comments
+{
+    "user_id": 1,
+    "company_id": 1,
+    "content": "Текст комментария...",
+    "rating": 9
+}
+
+// Получение топа компаний
+GET /api/companies/top-rated</code></pre>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API_BASE = '/api';
+
+    // Навигация по вкладкам
+    function showSection(sectionName) {
+        document.querySelectorAll('.section').forEach(section => {
+            section.classList.remove('active');
+        });
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.classList.remove('active');
+        });
+
+        document.getElementById(sectionName).classList.add('active');
+        event.target.classList.add('active');
+    }
+
+    // Утилиты
+    function showResult(elementId, message, isSuccess = true) {
+        const element = document.getElementById(elementId);
+        element.textContent = typeof message === 'string' ? message : JSON.stringify(message, null, 2);
+        element.className = `result ${isSuccess ? 'success' : 'error'}`;
+    }
+
+    function clearResult(elementId) {
+        document.getElementById(elementId).textContent = '';
+        document.getElementById(elementId).className = 'result';
+    }
+
+    // Дашборд
+    async function loadStats() {
+        try {
+            clearResult('dashboard-result');
+
+            const [usersRes, companiesRes, commentsRes] = await Promise.all([
+                fetch(`${API_BASE}/users`),
+                fetch(`${API_BASE}/companies`),
+                fetch(`${API_BASE}/comments`)
+            ]);
+
+            const users = await usersRes.json();
+            const companies = await companiesRes.json();
+            const comments = await commentsRes.json();
+
+            document.getElementById('users-count').textContent = users.success ? users.data.length : '0';
+            document.getElementById('companies-count').textContent = companies.success ? companies.data.length : '0';
+            document.getElementById('comments-count').textContent = comments.success ? comments.data.length : '0';
+
+            // Подсчет общего количества оценок
+            const totalRatings = comments.success ? comments.data.length : '0';
+            document.getElementById('ratings-count').textContent = totalRatings;
+
+            showResult('dashboard-result', '✅ Статистика успешно обновлена!');
+        } catch (error) {
+            showResult('dashboard-result', `❌ Ошибка: ${error.message}`, false);
+        }
+    }
+
+    async function testAllEndpoints() {
+        try {
+            clearResult('dashboard-result');
+            let results = ['🧪 Начинаем тестирование всех endpoints...\n'];
+
+            // Тест API
+            try {
+                const testRes = await fetch(`${API_BASE}/test`);
+                const testData = await testRes.json();
+                results.push(`✅ API Test: ${testData.message}`);
+            } catch (e) {
+                results.push(`❌ API Test: ${e.message}`);
+            }
+
+            // Тест пользователей
+            try {
+                const userTest = {
+                    first_name: "Test",
+                    last_name: "User",
+                    phone: `+7916${Date.now().toString().slice(-7)}`
+                };
+                const userRes = await fetch(`${API_BASE}/users`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(userTest)
+                });
+                const userData = await userRes.json();
+                results.push(userData.success ? '✅ Users: Создание работает' : `❌ Users: ${userData.message}`);
+            } catch (e) {
+                results.push(`❌ Users Test: ${e.message}`);
+            }
+
+            // Тест компаний
+            try {
+                const companyTest = {
+                    name: "Test Company",
+                    description: "Это тестовое описание компании, которое должно содержать от 150 до 400 символов. Мы создаем инновационные решения для бизнеса, помогая компаниям достигать их целей с помощью современных технологий и профессионального подхода к работе с клиентами."
+                };
+                const companyRes = await fetch(`${API_BASE}/companies`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(companyTest)
+                });
+                const companyData = await companyRes.json();
+                results.push(companyData.success ? '✅ Companies: Создание работает' : `❌ Companies: ${companyData.message}`);
+            } catch (e) {
+                results.push(`❌ Companies Test: ${e.message}`);
+            }
+
+            // Тест дополнительных endpoints
+            try {
+                const topRes = await fetch(`${API_BASE}/companies/top-rated`);
+                const topData = await topRes.json();
+                results.push(topData.success ? '✅ Top Companies: Работает' : `❌ Top Companies: ${topData.message}`);
+            } catch (e) {
+                results.push(`❌ Top Companies Test: ${e.message}`);
+            }
+
+            showResult('dashboard-result', results.join('\n'));
+            loadStats();
+        } catch (error) {
+            showResult('dashboard-result', `❌ Ошибка тестирования: ${error.message}`, false);
+        }
+    }
+
+    async function generateTestData() {
+        try {
+            clearResult('dashboard-result');
+            showResult('dashboard-result', '🎲 Генерация тестовых данных...', true);
+
+            // Создание тестового пользователя
+            const userData = {
+                first_name: "Тестовый",
+                last_name: "Пользователь",
+                phone: `+7916${Date.now().toString().slice(-7)}`
+            };
+
+            const userRes = await fetch(`${API_BASE}/users`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(userData)
+            });
+            const userResult = await userRes.json();
+
+            if (!userResult.success) {
+                throw new Error(userResult.message);
+            }
+
+            const userId = userResult.data.id;
+
+            // Создание тестовой компании
+            const companyData = {
+                name: "Тестовая Компания",
+                description: "Это тестовое описание компании для демонстрации работы API. Мы предоставляем качественные услуги и стремимся к постоянному улучшению. Наша команда профессионалов готова решать самые сложные задачи и предлагать оптимальные решения для наших клиентов."
+            };
+
+            const companyRes = await fetch(`${API_BASE}/companies`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(companyData)
+            });
+            const companyResult = await companyRes.json();
+
+            if (!companyResult.success) {
+                throw new Error(companyResult.message);
+            }
+
+            const companyId = companyResult.data.id;
+
+            // Создание тестового комментария
+            const commentData = {
+                user_id: userId,
+                company_id: companyId,
+                content: "Тестовый комментарий для проверки работы системы. Хочу отметить высокий профессионализм сотрудников и качество предоставляемых услуг. Компания демонстрирует отличные результаты и внимательное отношение к клиентам.",
+                rating: 9
+            };
+
+            const commentRes = await fetch(`${API_BASE}/comments`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(commentData)
+            });
+            const commentResult = await commentRes.json();
+
+            showResult('dashboard-result',
+                `✅ Тестовые данные успешно созданы!\n\n` +
+                `👤 Пользователь: ${userResult.data.first_name} ${userResult.data.last_name} (ID: ${userId})\n` +
+                `🏢 Компания: ${companyResult.data.name} (ID: ${companyId})\n` +
+                `💬 Комментарий: Создан с оценкой ${commentData.rating}\n\n` +
+                `🆔 Запомните ID для тестирования других endpoints`
+            );
+            loadStats();
+        } catch (error) {
+            showResult('dashboard-result', `❌ Ошибка генерации данных: ${error.message}`, false);
+        }
+    }
+
+    // Пользователи
+    async function createUser() {
+        try {
+            clearResult('users-result');
+
+            const formData = new FormData();
+            formData.append('first_name', document.getElementById('user-firstname').value);
+            formData.append('last_name', document.getElementById('user-lastname').value);
+            formData.append('phone', document.getElementById('user-phone').value);
+
+            const avatarFile = document.getElementById('user-avatar').files[0];
+            if (avatarFile) {
+                formData.append('avatar', avatarFile);
+            }
+
+            const response = await fetch(`${API_BASE}/users`, {
+                method: 'POST',
+                body: formData
+            });
+
+            const data = await response.json();
+            showResult('users-result', data, data.success);
+            if (data.success) loadStats();
+        } catch (error) {
+            showResult('users-result', `❌ Ошибка: ${error.message}`, false);
+        }
+    }
+
+    async function getUsers() {
+        try {
+            clearResult('users-result');
+            const response = await fetch(`${API_BASE}/users`);
+            const data = await response.json();
+            showResult('users-result', data, data.success);
+        } catch (error) {
+            showResult('users-result', `❌ Ошибка: ${error.message}`, false);
+        }
+    }
+
+    async function getUser() {
+        try {
+            clearResult('users-result');
+            const userId = document.getElementById('user-id').value;
+            const response = await fetch(`${API_BASE}/users/${userId}`);
+            const data = await response.json();
+            showResult('users-result', data, data.success);
+        } catch (error) {
+            showResult('users-result', `❌ Ошибка: ${error.message}`, false);
+        }
+    }
+
+    async function updateUser() {
+        try {
+            clearResult('users-result');
+            const userId = document.getElementById('update-user-id').value;
+
+            const formData = new FormData();
+            formData.append('first_name', document.getElementById('update-user-firstname').value);
+            formData.append('last_name', document.getElementById('update-user-lastname').value);
+            formData.append('phone', document.getElementById('update-user-phone').value);
+            formData.append('_method', 'PUT');
+
+            const avatarFile = document.getElementById('update-user-avatar').files[0];
+            if (avatarFile) {
+                formData.append('avatar', avatarFile);
+            }
+
+            const response = await fetch(`${API_BASE}/users/${userId}`, {
+                method: 'POST',
+                body: formData
+            });
+
+            const data = await response.json();
+            showResult('users-result', data, data.success);
+        } catch (error) {
+            showResult('users-result', `❌ Ошибка: ${error.message}`, false);
+        }
+    }
+
+    async function deleteUser() {
+        try {
+            clearResult('users-result');
+            const userId = document.getElementById('delete-user-id').value;
+            const response = await fetch(`${API_BASE}/users/${userId}`, {
+                method: 'DELETE'
+            });
+            const data = await response.json();
+            showResult('users-result', data, data.success);
+            if (data.success) loadStats();
+        } catch (error) {
+            showResult('users-result', `❌ Ошибка: ${error.message}`, false);
+        }
+    }
+
+    // Компании
+    async function createCompany() {
+        try {
+            clearResult('companies-result');
+
+            const formData = new FormData();
+            formData.append('name', document.getElementById('company-name').value);
+            formData.append('description', document.getElementById('company-description').value);
+
+            const logoFile = document.getElementById('company-logo').files[0];
+            if (logoFile) {
+                formData.append('logo', logoFile);
+            }
+
+            const response = await fetch(`${API_BASE}/companies`, {
+                method: 'POST',
+                body: formData
+            });
+
+            const data = await response.json();
+            showResult('companies-result', data, data.success);
+            if (data.success) loadStats();
+        } catch (error) {
+            showResult('companies-result', `❌ Ошибка: ${error.message}`, false);
+        }
+    }
+
+    async function getCompanies() {
+        try {
+            clearResult('companies-result');
+            const response = await fetch(`${API_BASE}/companies`);
+            const data = await response.json();
+            showResult('companies-result', data, data.success);
+        } catch (error) {
+            showResult('companies-result', `❌ Ошибка: ${error.message}`, false);
+        }
+    }
+
+    async function getCompany() {
+        try {
+            clearResult('companies-result');
+            const companyId = document.getElementById('company-id').value;
+            const response = await fetch(`${API_BASE}/companies/${companyId}`);
+            const data = await response.json();
+            showResult('companies-result', data, data.success);
+        } catch (error) {
+            showResult('companies-result', `❌ Ошибка: ${error.message}`, false);
+        }
+    }
+
+    async function updateCompany() {
+        try {
+            clearResult('companies-result');
+            const companyId = document.getElementById('update-company-id').value;
+
+            const formData = new FormData();
+            formData.append('name', document.getElementById('update-company-name').value);
+            formData.append('description', document.getElementById('update-company-description').value);
+            formData.append('_method', 'PUT');
+
+            const logoFile = document.getElementById('update-company-logo').files[0];
+            if (logoFile) {
+                formData.append('logo', logoFile);
+            }
+
+            const response = await fetch(`${API_BASE}/companies/${companyId}`, {
+                method: 'POST',
+                body: formData
+            });
+
+            const data = await response.json();
+            showResult('companies-result', data, data.success);
+        } catch (error) {
+            showResult('companies-result', `❌ Ошибка: ${error.message}`, false);
+        }
+    }
+
+    async function deleteCompany() {
+        try {
+            clearResult('companies-result');
+            const companyId = document.getElementById('delete-company-id').value;
+            const response = await fetch(`${API_BASE}/companies/${companyId}`, {
+                method: 'DELETE'
+            });
+            const data = await response.json();
+            showResult('companies-result', data, data.success);
+            if (data.success) loadStats();
+        } catch (error) {
+            showResult('companies-result', `❌ Ошибка: ${error.message}`, false);
+        }
+    }
+
+    // Комментарии
+    async function createNewComment() {
+        try {
+            clearResult('comments-result');
+
+            const userId = document.getElementById('comment-user-id').value;
+            const companyId = document.getElementById('comment-company-id').value;
+            const content = document.getElementById('comment-content').value;
+            const rating = document.getElementById('comment-rating').value;
+
+            // Валидация обязательных полей
+            if (!userId || !companyId || !content || !rating) {
+                showResult('comments-result', '❌ Все поля обязательны для заполнения', false);
+                return;
+            }
+
+            // Валидация длины контента
+            if (content.length < 150 || content.length > 550) {
+                showResult('comments-result', '❌ Содержание комментария должно быть от 150 до 550 символов', false);
+                return;
+            }
+
+            const commentData = {
+                user_id: parseInt(userId),
+                company_id: parseInt(companyId),
+                content: content,
+                rating: parseInt(rating)
+            };
+
+            console.log('Отправляемые данные:', commentData);
+
+            const response = await fetch(`${API_BASE}/comments`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify(commentData)
+            });
+
+            console.log('Статус ответа:', response.status);
+
+            const data = await response.json();
+            console.log('Ответ сервера:', data);
+
+            if (data.success) {
+                showResult('comments-result', data, true);
+                // Очищаем форму после успешного создания
+                document.getElementById('comment-user-id').value = '';
+                document.getElementById('comment-company-id').value = '';
+                document.getElementById('comment-content').value = '';
+                document.getElementById('comment-rating').value = '10';
+                loadStats();
+            } else {
+                showResult('comments-result', data, false);
+            }
+        } catch (error) {
+            console.error('Ошибка:', error);
+            showResult('comments-result', `❌ Ошибка: ${error.message}`, false);
+        }
+    }
+
+    async function getComments() {
+        try {
+            clearResult('comments-result');
+            const response = await fetch(`${API_BASE}/comments`);
+            const data = await response.json();
+            showResult('comments-result', data, data.success);
+        } catch (error) {
+            showResult('comments-result', `❌ Ошибка: ${error.message}`, false);
+        }
+    }
+
+    async function getComment() {
+        try {
+            clearResult('comments-result');
+            const commentId = document.getElementById('comment-id').value;
+            const response = await fetch(`${API_BASE}/comments/${commentId}`);
+            const data = await response.json();
+            showResult('comments-result', data, data.success);
+        } catch (error) {
+            showResult('comments-result', `❌ Ошибка: ${error.message}`, false);
+        }
+    }
+
+    async function updateComment() {
+        try {
+            clearResult('comments-result');
+            const commentId = document.getElementById('update-comment-id').value;
+
+            const commentData = {
+                content: document.getElementById('update-comment-content').value,
+                rating: parseInt(document.getElementById('update-comment-rating').value)
+            };
+
+            const response = await fetch(`${API_BASE}/comments/${commentId}`, {
+                method: 'PUT',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(commentData)
+            });
+
+            const data = await response.json();
+            showResult('comments-result', data, data.success);
+        } catch (error) {
+            showResult('comments-result', `❌ Ошибка: ${error.message}`, false);
+        }
+    }
+
+    async function deleteComment() {
+        try {
+            clearResult('comments-result');
+            const commentId = document.getElementById('delete-comment-id').value;
+            const response = await fetch(`${API_BASE}/comments/${commentId}`, {
+                method: 'DELETE'
+            });
+            const data = await response.json();
+            showResult('comments-result', data, data.success);
+            if (data.success) loadStats();
+        } catch (error) {
+            showResult('comments-result', `❌ Ошибка: ${error.message}`, false);
+        }
+    }
+
+    // Дополнительные endpoints
+    async function getCompanyComments() {
+        try {
+            clearResult('additional-result');
+            const companyId = document.getElementById('company-comments-id').value;
+            const response = await fetch(`${API_BASE}/companies/${companyId}/comments`);
+            const data = await response.json();
+            showResult('additional-result', data, data.success);
+        } catch (error) {
+            showResult('additional-result', `❌ Ошибка: ${error.message}`, false);
+        }
+    }
+
+    async function getCompanyRating() {
+        try {
+            clearResult('additional-result');
+            const companyId = document.getElementById('company-rating-id').value;
+            const response = await fetch(`${API_BASE}/companies/${companyId}/rating`);
+            const data = await response.json();
+            showResult('additional-result', data, data.success);
+        } catch (error) {
+            showResult('additional-result', `❌ Ошибка: ${error.message}`, false);
+        }
+    }
+
+    async function getTopRatedCompanies() {
+        try {
+            clearResult('additional-result');
+            const response = await fetch(`${API_BASE}/companies/top-rated`);
+            const data = await response.json();
+            showResult('additional-result', data, data.success);
+        } catch (error) {
+            showResult('additional-result', `❌ Ошибка: ${error.message}`, false);
+        }
+    }
+
+    // Загрузка статистики при открытии страницы
+    window.onload = function() {
+        loadStats();
+    };
+</script>
+</body>
+</html>
