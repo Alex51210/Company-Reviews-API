@@ -16,7 +16,7 @@ REST API для управления компаниями, пользовате�
 
 ### Клонируйте репозиторий:
 ```
-git clone <your-repo-url>
+git clone https://github.com/Alex51210/Company-Reviews-API.git
 cd my-first-api
 ```
 ### Настройте окружение:
